@@ -1,0 +1,27 @@
+name: natural-language-validation
+on:
+  push:
+    paths:
+      - 'latentguard/boolq.py'
+      - '.github/workflows/boolq.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e '.[dev]' 'transformers==4.51.3' 'huggingface_hub<1' 'accelerate<2' 'datasets>=3.5,<4'
+      - run: python -m pytest -q
+      - run: python -m latentguard.boolq --models HuggingFaceTB/SmolLM2-135M-Instruct Qwen/Qwen2.5-0.5B-Instruct --n 80 --output results/boolq.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boolq-evaluation
+          path: results/boolq.json
+          if-no-files-found: error

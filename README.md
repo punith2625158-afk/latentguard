@@ -36,3 +36,7 @@ Undertrained toy models and repeated synthetic task families are not independent
 ## Pretrained model validation (v0.3)
 
 Two real pretrained decoder-only models completed CPU experiments in [GitHub Actions](https://github.com/punith2625158-afk/latentguard/actions/runs/50093401178). See [PRETRAINED_RESULTS.md](PRETRAINED_RESULTS.md) for results and limitations and `results/pretrained-*-metrics.json` for the complete logged layer metrics. The earlier claim of untested pretrained weights applies to the original single-prompt adapter, not the validated batched evaluation backend. The [transfer protocol](TRANSFER_PROTOCOL.md) defines a separate source-only cross-model experiment with full-vocabulary controls; results require successful execution of that workflow.
+
+## Cross-model and natural-language experiments
+
+[Transfer results](TRANSFER_RESULTS.md) document mixed transfer and serious calibration failure. [Natural-language protocol](BOOLQ_PROTOCOL.md) adds actual generated answers on BoolQ and a separate unlabeled harmonization hypothesis; the latter is not source-only transfer. Workflows and raw results, when completed, are the verification source.

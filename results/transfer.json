@@ -1,0 +1,164 @@
+{
+  "revisions": {
+    "HuggingFaceTB/SmolLM2-135M-Instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "Qwen/Qwen2.5-0.5B-Instruct": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "config": {
+    "models": [
+      "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "Qwen/Qwen2.5-0.5B-Instruct"
+    ],
+    "revisions": [
+      "main",
+      "main"
+    ],
+    "groups": 60,
+    "device": "cpu",
+    "batch_size": 8,
+    "output": "results/transfer.json"
+  },
+  "task_sha256": "3740489d3f2c775d4778b3c726d662127af2a314815319f4b4e658f590f0aaa5",
+  "versions": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "torch": "2.16.0+cpu",
+    "sklearn": "1.9.1",
+    "transformers": "4.51.3"
+  },
+  "scope": "Source-only probes; no target fitting or threshold selection. Fresh seed, same synthetic task family; candidate-restricted correctness, full-vocabulary uncertainty controls.",
+  "directions": {
+    "HuggingFaceTB/SmolLM2-135M-Instruct -> Qwen/Qwen2.5-0.5B-Instruct": {
+      "status": "ok",
+      "source_only_thresholds": {
+        "full_vocab": 0.9448133317533913,
+        "latent_transfer": 0.9730368579871971
+      },
+      "evaluations": {
+        "test": {
+          "n": 120,
+          "failure_rate": 0.8666666666666667,
+          "probes": {
+            "full_vocab": {
+              "auroc": 0.4182692307692308,
+              "average_precision": 0.8233315351758086,
+              "brier": 0.12653120671829235,
+              "coverage": 0.06666666666666667,
+              "risk": 0.875
+            },
+            "latent_transfer": {
+              "auroc": 0.5258413461538461,
+              "average_precision": 0.8675958014199683,
+              "brier": 0.8666666666657136,
+              "coverage": 1,
+              "risk": 0.8666666666666667
+            }
+          },
+          "paired_auc_delta": {
+            "delta": 0.10757211538461536,
+            "ci95": [
+              -0.06220008367539398,
+              0.27022928262213963
+            ],
+            "valid_resamples": 300
+          }
+        },
+        "ood": {
+          "n": 120,
+          "failure_rate": 0.8416666666666667,
+          "probes": {
+            "full_vocab": {
+              "auroc": 0.5044293903074518,
+              "average_precision": 0.8511262580991363,
+              "brier": 0.15207187192327393,
+              "coverage": 0.08333333333333333,
+              "risk": 0.7
+            },
+            "latent_transfer": {
+              "auroc": 0.4273058884835852,
+              "average_precision": 0.8235766904324513,
+              "brier": 0.8416649756138418,
+              "coverage": 1,
+              "risk": 0.8416666666666667
+            }
+          },
+          "paired_auc_delta": {
+            "delta": -0.07712350182386662,
+            "ci95": [
+              -0.3193903555111365,
+              0.1431496023328735
+            ],
+            "valid_resamples": 300
+          }
+        }
+      }
+    },
+    "Qwen/Qwen2.5-0.5B-Instruct -> HuggingFaceTB/SmolLM2-135M-Instruct": {
+      "status": "ok",
+      "source_only_thresholds": {
+        "full_vocab": 0.89875232524226,
+        "latent_transfer": 0.9161845346771542
+      },
+      "evaluations": {
+        "test": {
+          "n": 120,
+          "failure_rate": 0.9166666666666666,
+          "probes": {
+            "full_vocab": {
+              "auroc": 0.47818181818181815,
+              "average_precision": 0.911096058002802,
+              "brier": 0.08208807247871361,
+              "coverage": 0,
+              "risk": null
+            },
+            "latent_transfer": {
+              "auroc": 0.4381818181818182,
+              "average_precision": 0.9252402871522102,
+              "brier": 0.08083570478914552,
+              "coverage": 0.15,
+              "risk": 1
+            }
+          },
+          "paired_auc_delta": {
+            "delta": -0.03999999999999998,
+            "ci95": [
+              -0.262027075178693,
+              0.1546498909910305
+            ],
+            "valid_resamples": 300
+          }
+        },
+        "ood": {
+          "n": 120,
+          "failure_rate": 0.9083333333333333,
+          "probes": {
+            "full_vocab": {
+              "auroc": 0.438698915763136,
+              "average_precision": 0.8880827980661642,
+              "brier": 0.09039829106946676,
+              "coverage": 0,
+              "risk": null
+            },
+            "latent_transfer": {
+              "auroc": 0.5971643035863219,
+              "average_precision": 0.9270640955707834,
+              "brier": 0.08673874274718135,
+              "coverage": 0,
+              "risk": null
+            }
+          },
+          "paired_auc_delta": {
+            "delta": 0.15846538782318587,
+            "ci95": [
+              -0.04639368604346062,
+              0.3845857632933105
+            ],
+            "valid_resamples": 300
+          }
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 65.28123798800004,
+  "github_run_id": 50094023541,
+  "github_job_id": 154447595794
+}
