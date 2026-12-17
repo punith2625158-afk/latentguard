@@ -12,3 +12,7 @@
 | Large temporary bootstrap allocation | Medium | Stream bootstrap resamples. |
 
 Not resolved: open-ended causal intervention, independent replication, large-model GPU testing, dataset contamination, robust risk calibration, full dependency vulnerability scan, third-party penetration testing. Prefix answer parsing is a bounded metric, not semantic truth. Cloud benchmarks remain exploratory. Historical results are preserved. No independent security certification is implied. Verification of v0.4 requires fresh CI results.
+
+## Dependency security follow-up
+
+Historical experiment environments pinned Transformers 4.51.3, affected by published package advisories including [CVE-2025-3933](https://github.com/advisories/GHSA-37mw-44qp-f5jm) and other later-fixed issues. This does not establish exploitability in this project's decoder-only execution path. New workflows use Transformers 5.27.1, Hub 2.7.0 and Datasets 5.2.0, and the optional package extra excludes the older Transformers line. Compatibility requires fresh model runs. Added a non-suppressing pip-audit CI job with a retained JSON report, and disabled checkout credential persistence. A successful dependency scan does not cover arbitrary unreported flaws, operating-system libraries or skipped distributions. Do not call the repository vulnerability-free.

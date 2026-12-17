@@ -21,11 +21,13 @@ jobs:
             key: qwen
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e '.[dev]' 'transformers==4.51.3' 'huggingface_hub<1' 'accelerate<2'
+      - run: pip install -e '.[dev]' 'transformers==5.27.1' 'huggingface_hub==2.7.0' 'accelerate<2'
       - run: python -m pytest -q
       - run: python -m latentguard.pretrained --model "${{ matrix.model }}" --groups 80 --output "results/${{ matrix.key }}.json"
       - uses: actions/upload-artifact@v4

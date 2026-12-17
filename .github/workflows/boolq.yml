@@ -13,11 +13,13 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e '.[dev]' 'transformers==4.51.3' 'huggingface_hub<1' 'accelerate<2' 'datasets>=3.5,<4'
+      - run: pip install -e '.[dev]' 'transformers==5.27.1' 'huggingface_hub==2.7.0' 'accelerate<2' 'datasets==5.2.0'
       - run: python -m pytest -q
       - run: python -m latentguard.boolq --models HuggingFaceTB/SmolLM2-135M-Instruct Qwen/Qwen2.5-0.5B-Instruct --n 80 --dataset-revision 35b264d03638db9f4ce671b711558bf7ff0f80d5 --output results/boolq.json
       - uses: actions/upload-artifact@v4
