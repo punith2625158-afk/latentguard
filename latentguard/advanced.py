@@ -22,9 +22,15 @@ def extract(backend, prompts):
 
 
 def gated_mask(scores, gate, cutoff, budget):
-    if not 0<=budget<=1 or not np.isfinite(scores).all():
+    scores=np.asarray(scores,dtype=float)
+    if scores.ndim!=1 or not len(scores) or not 0<=budget<=1 or not np.isfinite(scores).all():
         raise ValueError('invalid scores or budget')
-    return choose(np.where(gate,scores,-np.inf),cutoff,budget) & gate
+    gate=np.asarray(gate)
+    if gate.shape!=scores.shape or gate.dtype!=np.bool_ or np.isnan(cutoff): raise ValueError('invalid gate or cutoff')
+    eligible=np.flatnonzero(gate & (scores>=cutoff))
+    mask=np.zeros(len(scores),dtype=bool)
+    mask[eligible[np.argsort(-scores[eligible],kind='stable')[:int(budget*len(scores))]]]=True
+    return mask
 
 
 def calibrate(scores,gain,gate,budget,cost):

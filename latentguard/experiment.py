@@ -6,8 +6,25 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import roc_auc_score, average_precision_score, brier_score_loss
 
 
-def softmax(x):
+def matrix(x):
     x = np.asarray(x, dtype=np.float64)
+    if x.ndim != 2 or min(x.shape) < 1 or not np.isfinite(x).all():
+        raise ValueError('expected nonempty finite feature matrix')
+    return x
+
+
+def vector(x, name, binary=False):
+    x = np.asarray(x, dtype=np.float64)
+    if x.ndim != 1 or not len(x) or not np.isfinite(x).all():
+        raise ValueError(f'invalid {name}')
+    if binary and not np.isin(x, [0, 1]).all():
+        raise ValueError(f'nonbinary {name}')
+    return x
+
+
+def softmax(x):
+    x = matrix(x)
+    if x.shape[1] < 2: raise ValueError('at least two classes required')
     z = np.exp(x - x.max(axis=1, keepdims=True))
     return z / z.sum(axis=1, keepdims=True)
 
@@ -20,20 +37,24 @@ def features(logits):
 
 class BinaryProbe:
     def fit(self, x, y):
-        y = np.asarray(y)
+        x, y = matrix(x), vector(y, 'labels', binary=True)
+        if len(x) != len(y): raise ValueError('feature/label length mismatch')
+        self.width = x.shape[1]
         self.constant = float(y.mean()) if len(np.unique(y)) == 1 else None
         self.model = None if self.constant is not None else make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, C=.1)).fit(x, y)
         return self
 
     def predict(self, x):
+        x = matrix(x)
+        if not hasattr(self, 'width') or x.shape[1] != self.width: raise ValueError('unfitted probe or feature width mismatch')
         if self.constant is not None:
             return np.full(len(x), self.constant)
         return self.model.predict_proba(x)[:, 1]
 
 
 def metrics(y, p):
-    y, p = np.asarray(y), np.asarray(p)
-    if not len(y): raise ValueError('empty evaluation set')
+    y, p = vector(y, 'labels', binary=True), vector(p, 'probabilities')
+    if len(y) != len(p) or not ((0 <= p) & (p <= 1)).all(): raise ValueError('invalid probabilities or length mismatch')
     both = len(np.unique(y)) == 2
     return {'auroc': float(roc_auc_score(y,p)) if both else None,
             'average_precision': float(average_precision_score(y,p)) if both else None,
@@ -42,20 +63,21 @@ def metrics(y, p):
 
 def select_threshold(scores, gain, budget=.25, cost=.02):
     """Pick threshold on calibration only, using paired utility and max retry fraction."""
-    if not 0 <= budget <= 1 or cost < 0: raise ValueError('invalid budget or cost')
-    if not len(scores): raise ValueError('empty calibration set')
+    scores, gain = vector(scores, 'scores'), vector(gain, 'gain')
+    if not 0 <= budget <= 1 or not np.isfinite(cost) or cost < 0: raise ValueError('invalid budget or cost')
+    if len(scores) != len(gain) or not np.isin(gain, [-1,0,1]).all(): raise ValueError('invalid gain')
     best = (0., float('inf'))
     for t in np.unique(scores)[::-1]:
-        use = scores >= t
-        if use.mean() <= budget + 1e-12:
-            utility = np.mean(use * (gain-cost))
-            if utility > best[0]: best = (float(utility), float(t))
+        use = choose(scores, t, budget)
+        utility = np.mean(use * (gain-cost))
+        if utility > best[0]: best = (float(utility), float(t))
     return best[1]
 
 
 def choose(scores, threshold, budget):
     """Cap batch retries even if score distributions shift; ties use stable order."""
-    scores = np.asarray(scores)
+    scores = vector(scores, 'scores')
+    if not 0 <= budget <= 1 or np.isnan(threshold): raise ValueError('invalid budget or threshold')
     mask = np.zeros(len(scores), dtype=bool)
     eligible = np.flatnonzero(scores >= threshold)
     idx = eligible[np.argsort(-scores[eligible], kind='stable')[:int(budget*len(scores))]]
@@ -64,8 +86,11 @@ def choose(scores, threshold, budget):
 
 
 def policy_metrics(primary, retry, mask, groups, cost=.02, seed=42, bootstrap=300):
-    a,b = np.asarray(primary,dtype=int),np.asarray(retry,dtype=int)
-    mask = np.asarray(mask,dtype=bool)
+    a,b = vector(primary, 'primary', binary=True).astype(int),vector(retry, 'retry', binary=True).astype(int)
+    mask = vector(mask, 'mask', binary=True).astype(bool)
+    groups = np.asarray(groups)
+    if groups.ndim != 1 or not len(a)==len(b)==len(mask)==len(groups): raise ValueError('policy length mismatch')
+    if not np.isfinite(cost) or cost < 0 or not isinstance(bootstrap, int) or not 1 <= bootstrap <= 10000: raise ValueError('invalid cost or bootstrap count')
     final = np.where(mask,b,a)
     gain = final-a
     # Resample operand pairs as clusters; the two operations are correlated.
@@ -74,8 +99,8 @@ def policy_metrics(primary, retry, mask, groups, cost=.02, seed=42, bootstrap=30
     counts = np.bincount(inverse)
     sums = np.bincount(inverse,weights=gain)
     rng = np.random.default_rng(seed)
-    samples = rng.integers(0,len(counts),size=(bootstrap,len(counts)))
-    boot = sums[samples].sum(axis=1)/counts[samples].sum(axis=1)
+    # Bound temporary allocation for large group counts.
+    boot = np.array([sums[ix].sum()/counts[ix].sum() for ix in (rng.integers(0,len(counts),size=len(counts)) for _ in range(bootstrap))])
     return {'n':len(a),'primary_accuracy':float(a.mean()),'final_accuracy':float(final.mean()),
             'retry_fraction':float(mask.mean()),'net_gain':float(gain.mean()),
             'utility':float(gain.mean()-cost*mask.mean()),'corrected':int(((a==0)&(final==1)).sum()),
@@ -83,10 +108,14 @@ def policy_metrics(primary, retry, mask, groups, cost=.02, seed=42, bootstrap=30
 
 
 def run(backend, tasks, budget=.25, cost=.02, seed=42):
+    from .data import validate_tasks
+    from .advanced import extract
+    validate_tasks(tasks)
+    if not 0 <= budget <= 1 or not np.isfinite(cost) or cost < 0: raise ValueError('invalid configuration')
     selected = [t for t in tasks if t.split != 'model_train']
     # Inference is performed before probe fitting; test outcomes never affect decisions.
-    logits, states = backend.extract([t.prompt for t in selected])
-    retry_logits,_ = backend.extract([t.retry_prompt for t in selected])
+    logits, states = extract(backend, [t.prompt for t in selected])
+    retry_logits,_ = extract(backend, [t.retry_prompt for t in selected])
     y = np.array([t.answer for t in selected]); splits = np.array([t.split for t in selected])
     groups = np.array([t.group for t in selected]); a = logits.argmax(1)==y; b = retry_logits.argmax(1)==y
     failure = (~a).astype(int); gain = b.astype(int)-a.astype(int)

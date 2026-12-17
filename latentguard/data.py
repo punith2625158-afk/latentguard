@@ -36,11 +36,14 @@ def make_tasks(seed: int = 42) -> list[Task]:
 def validate_tasks(tasks):
     seen = {}
     prompts = {}
+    primary = set()
     for t in tasks:
-        if t.split not in {'model_train','probe_train','cal','test','ood'} or not 0 <= t.answer <= 9:
+        if t.split not in {'model_train','probe_train','cal','test','ood'} or type(t.answer) is not int or not 0 <= t.answer <= 9:
             raise ValueError('invalid split or label')
-        if not t.prompt or not t.retry_prompt or not t.group:
+        if any(not isinstance(x,str) or not x.strip() for x in (t.prompt,t.retry_prompt,t.group)):
             raise ValueError('empty task field')
+        if t.prompt in primary: raise ValueError('duplicate primary prompt')
+        primary.add(t.prompt)
         if seen.setdefault(t.group, t.split) != t.split:
             raise ValueError('group leakage across splits')
         for p in (t.prompt, t.retry_prompt):
