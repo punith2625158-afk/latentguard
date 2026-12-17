@@ -1,0 +1,3 @@
+# Next-stage research protocol (not executed)
+
+Freeze task families, model revisions, labels, splits, metrics and selection procedures before final evaluation. Evaluate two or more pretrained decoder-only model families using deterministic task checkers. Compare entropy, full-logit and latent probes; include matched extra-compute verification and random controls. Report paired confidence intervals, calibration, correction/damage, selective risk, cost and latency. Establish whether learned directions are causal and whether shift gating reduces harm with independently calibrated development shifts. Publish negative findings and replication scripts. Novelty and superiority are unverified.

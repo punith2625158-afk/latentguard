@@ -1,2 +1,34 @@
-# latentguard
-Activation-based transformer failure prediction and intervention research
+# LatentGuard v0.2
+
+Research toolkit for activation-based failure prediction and selective intervention in transformers. A research prototype, not a production safety system or general hallucination detector.
+
+## Quick start
+
+- Python 3.10+, CPU sufficient for the toy transformer.
+- Create a virtual environment and run: pip install -e ".[dev]"
+- Tests: python -m pytest -q
+- Baseline: python -m latentguard.cli --epochs 3 --output results/baseline.json
+- Advanced: python -m latentguard.advanced --seed 42 --output results/advanced-42.json
+
+The advanced experiment adds centered full-logit features (a stronger baseline), a training-fitted standardized activation distance gate with an ID-calibrated 95th percentile threshold, realized-budget-matched random retry, and additive activation steering with reverse, norm-matched random and zero controls. Direction and layer are derived from probe-training/calibration; strength is selected on calibration only. These are exploratory results on the original task family, not independent confirmation. See ADVANCED_RESULTS.md.
+
+## Architecture and research design
+
+- Three-layer causal PyTorch transformer trained on synthetic final-digit arithmetic.
+- Group-disjoint model-training, probe-training, calibration, and held-out test splits; OOD operands outside the training range.
+- Logistic failure probes, output-only comparisons, and calibration-set layer selection.
+- Ridge estimates of paired retry benefit, calibration-only policy thresholds, and bounded retries.
+- Clustered bootstrap intervals, damage and correction counts, AUROC, AP, Brier score and intervention utility.
+- Additive residual-stream steering at the final token with matched controls.
+
+Reproduce v0.2 by running the advanced command above for seeds 7, 19 and 42 (three training epochs). Reports contain task fingerprints and package versions.
+
+## Optional open-weight adapter
+
+Install the hf extra and run: python -m latentguard.cli --backend hf --model-id YOUR_MODEL_ID --revision YOUR_COMMIT_SHA --device cuda --output results/hf.json
+
+Only decoder-only models and ten distinct single-token digit continuations are supported. Remote code loading is disabled. The adapter has not been tested with downloaded pretrained weights or GPU hardware. The ten-way probabilities are conditional on the candidate digits.
+
+## Limitations
+
+Undertrained toy models and repeated synthetic task families are not independent, real-world LLM evaluation. Steering is not mechanistic proof, and the gate is not a validated OOD detector. Retry benefit and generalizable steering improvement are not established. Fresh task families, pretrained models, stronger controls, independent replication and a comprehensive literature review are required before claiming a novel scientific result.
