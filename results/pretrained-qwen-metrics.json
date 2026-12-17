@@ -1,0 +1,404 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "job_id": 154445386816,
+  "run_id": 50093401178,
+  "commit": "7c0ac9f1c9b9fb25d4e0f75ace18d897be66802d",
+  "selection": "Lowest Brier score on calibration split among latent layers",
+  "selected_layer": "latent_13",
+  "source": "JSON emitted by pretrained.py in successful GitHub Actions job; complete report artifact also available in workflow",
+  "evaluations": {
+    "cal": {
+      "accuracy": 0.1625,
+      "risk": {
+        "full_logits": {
+          "auroc": 0.6153846153846154,
+          "average_precision": 0.8990637527286216,
+          "brier": 0.1370546588292328
+        },
+        "latent_0": {
+          "auroc": 0.6521239954075775,
+          "average_precision": 0.910218054622898,
+          "brier": 0.13817912912741528
+        },
+        "latent_1": {
+          "auroc": 0.6624569460390356,
+          "average_precision": 0.8966900010530794,
+          "brier": 0.13246647243940157
+        },
+        "latent_2": {
+          "auroc": 0.6727898966704937,
+          "average_precision": 0.9023655122421368,
+          "brier": 0.1315963918517713
+        },
+        "latent_3": {
+          "auroc": 0.6914466130884042,
+          "average_precision": 0.9162235723999537,
+          "brier": 0.13197056078559743
+        },
+        "latent_4": {
+          "auroc": 0.6825487944890929,
+          "average_precision": 0.9133594981006803,
+          "brier": 0.13841517050835045
+        },
+        "latent_5": {
+          "auroc": 0.7212973593570609,
+          "average_precision": 0.9241968410328534,
+          "brier": 0.13019323101875796
+        },
+        "latent_6": {
+          "auroc": 0.743398392652124,
+          "average_precision": 0.9349314767968189,
+          "brier": 0.1271705218896614
+        },
+        "latent_7": {
+          "auroc": 0.75,
+          "average_precision": 0.9338721951747475,
+          "brier": 0.12570879152158856
+        },
+        "latent_8": {
+          "auroc": 0.746268656716418,
+          "average_precision": 0.9338280399118049,
+          "brier": 0.12733527726964078
+        },
+        "latent_9": {
+          "auroc": 0.7606199770378874,
+          "average_precision": 0.9422510946522806,
+          "brier": 0.1294111797236805
+        },
+        "latent_10": {
+          "auroc": 0.7413892078071183,
+          "average_precision": 0.9313995694842011,
+          "brier": 0.12930567770961776
+        },
+        "latent_11": {
+          "auroc": 0.7755453501722158,
+          "average_precision": 0.9450166037041151,
+          "brier": 0.11936098404746757
+        },
+        "latent_12": {
+          "auroc": 0.7586107921928817,
+          "average_precision": 0.9402866770171471,
+          "brier": 0.11933843110976187
+        },
+        "latent_13": {
+          "auroc": 0.7692307692307692,
+          "average_precision": 0.9372008959658873,
+          "brier": 0.11372233235840117
+        },
+        "latent_14": {
+          "auroc": 0.654707233065442,
+          "average_precision": 0.8970901125420474,
+          "brier": 0.1292586088136664
+        },
+        "latent_15": {
+          "auroc": 0.6670493685419059,
+          "average_precision": 0.9014935344096139,
+          "brier": 0.13087594410818051
+        },
+        "latent_16": {
+          "auroc": 0.6868541905855339,
+          "average_precision": 0.9072839186158075,
+          "brier": 0.1318857509041381
+        },
+        "latent_17": {
+          "auroc": 0.7003444316877153,
+          "average_precision": 0.9152231371521031,
+          "brier": 0.12416685656798028
+        },
+        "latent_18": {
+          "auroc": 0.7146957520091848,
+          "average_precision": 0.9127084628532174,
+          "brier": 0.12394689588028127
+        },
+        "latent_19": {
+          "auroc": 0.727324913892078,
+          "average_precision": 0.9120261780761931,
+          "brier": 0.11649837185661646
+        },
+        "latent_20": {
+          "auroc": 0.727324913892078,
+          "average_precision": 0.9197664664856499,
+          "brier": 0.12300572215346964
+        },
+        "latent_21": {
+          "auroc": 0.7356486796785304,
+          "average_precision": 0.9189753130085605,
+          "brier": 0.12062682577742498
+        },
+        "latent_22": {
+          "auroc": 0.7267508610792195,
+          "average_precision": 0.9148249509145316,
+          "brier": 0.12518161007478823
+        },
+        "latent_23": {
+          "auroc": 0.7339265212399539,
+          "average_precision": 0.9202486199095496,
+          "brier": 0.124829542800484
+        }
+      },
+      "shift_rejection": 0.05
+    },
+    "test": {
+      "accuracy": 0.20625,
+      "risk": {
+        "full_logits": {
+          "auroc": 0.6342161775232641,
+          "average_precision": 0.8703316412092674,
+          "brier": 0.15992029049846798
+        },
+        "latent_0": {
+          "auroc": 0.6688141255070389,
+          "average_precision": 0.8867053481582344,
+          "brier": 0.16017383775523292
+        },
+        "latent_1": {
+          "auroc": 0.6850393700787402,
+          "average_precision": 0.8840875195124082,
+          "brier": 0.14807790720816066
+        },
+        "latent_2": {
+          "auroc": 0.7096158434741111,
+          "average_precision": 0.8955872087552518,
+          "brier": 0.14683342481938508
+        },
+        "latent_3": {
+          "auroc": 0.7220233834407063,
+          "average_precision": 0.906681376216846,
+          "brier": 0.14381002897258782
+        },
+        "latent_4": {
+          "auroc": 0.7399188737771415,
+          "average_precision": 0.9129310401101522,
+          "brier": 0.1405815682598813
+        },
+        "latent_5": {
+          "auroc": 0.7630637079455977,
+          "average_precision": 0.9235675565434115,
+          "brier": 0.13676214369294187
+        },
+        "latent_6": {
+          "auroc": 0.765449773323789,
+          "average_precision": 0.9218744281352003,
+          "brier": 0.13542754029640328
+        },
+        "latent_7": {
+          "auroc": 0.7559055118110236,
+          "average_precision": 0.9165177197189003,
+          "brier": 0.13330035272290353
+        },
+        "latent_8": {
+          "auroc": 0.7551896921975662,
+          "average_precision": 0.9173158841645903,
+          "brier": 0.13155056075555166
+        },
+        "latent_9": {
+          "auroc": 0.7597232164161297,
+          "average_precision": 0.9213043675308543,
+          "brier": 0.13693174067199498
+        },
+        "latent_10": {
+          "auroc": 0.7520878072059174,
+          "average_precision": 0.9197234962434714,
+          "brier": 0.1365858514270598
+        },
+        "latent_11": {
+          "auroc": 0.7434979718444286,
+          "average_precision": 0.9125807861807094,
+          "brier": 0.13747109229178242
+        },
+        "latent_12": {
+          "auroc": 0.7718921498449056,
+          "average_precision": 0.9225386530041854,
+          "brier": 0.13136679303476145
+        },
+        "latent_13": {
+          "auroc": 0.7783345263660224,
+          "average_precision": 0.9251908236330941,
+          "brier": 0.1275143635263975
+        },
+        "latent_14": {
+          "auroc": 0.7172512526843235,
+          "average_precision": 0.886974540620872,
+          "brier": 0.13859183164562988
+        },
+        "latent_15": {
+          "auroc": 0.7029348604151754,
+          "average_precision": 0.8919081835414098,
+          "brier": 0.14924555020447142
+        },
+        "latent_16": {
+          "auroc": 0.7298973991887377,
+          "average_precision": 0.9009212217351144,
+          "brier": 0.14838608579761797
+        },
+        "latent_17": {
+          "auroc": 0.7315676449534717,
+          "average_precision": 0.8893660228709162,
+          "brier": 0.1448592045817694
+        },
+        "latent_18": {
+          "auroc": 0.7463612502982582,
+          "average_precision": 0.901696650932416,
+          "brier": 0.13771670803262676
+        },
+        "latent_19": {
+          "auroc": 0.7666428060128847,
+          "average_precision": 0.9133205103510276,
+          "brier": 0.13286637576921576
+        },
+        "latent_20": {
+          "auroc": 0.775709854450012,
+          "average_precision": 0.9211721669583046,
+          "brier": 0.13803229245404247
+        },
+        "latent_21": {
+          "auroc": 0.7735623956096397,
+          "average_precision": 0.9158977195116826,
+          "brier": 0.1376441481316568
+        },
+        "latent_22": {
+          "auroc": 0.7635409210212359,
+          "average_precision": 0.9017660480422208,
+          "brier": 0.14203211320983247
+        },
+        "latent_23": {
+          "auroc": 0.772369362920544,
+          "average_precision": 0.9166369377573043,
+          "brier": 0.1391167160130138
+        }
+      },
+      "shift_rejection": 0.125
+    },
+    "ood": {
+      "accuracy": 0.1375,
+      "risk": {
+        "full_logits": {
+          "auroc": 0.5306324110671937,
+          "average_precision": 0.8886420725553137,
+          "brier": 0.122779592741264
+        },
+        "latent_0": {
+          "auroc": 0.6017786561264822,
+          "average_precision": 0.9042051106608643,
+          "brier": 0.13052127624034293
+        },
+        "latent_1": {
+          "auroc": 0.5533596837944664,
+          "average_precision": 0.8944959643085252,
+          "brier": 0.31198366777889586
+        },
+        "latent_2": {
+          "auroc": 0.5289855072463768,
+          "average_precision": 0.8897158220934178,
+          "brier": 0.5386783089910938
+        },
+        "latent_3": {
+          "auroc": 0.55566534914361,
+          "average_precision": 0.8948247060508174,
+          "brier": 0.6050008151923103
+        },
+        "latent_4": {
+          "auroc": 0.5444664031620554,
+          "average_precision": 0.8883361559411642,
+          "brier": 0.5605020767808336
+        },
+        "latent_5": {
+          "auroc": 0.589262187088274,
+          "average_precision": 0.8972128560424051,
+          "brier": 0.384107255756699
+        },
+        "latent_6": {
+          "auroc": 0.6439393939393939,
+          "average_precision": 0.9122813339300542,
+          "brier": 0.21554658877379557
+        },
+        "latent_7": {
+          "auroc": 0.6021080368906455,
+          "average_precision": 0.8976575267416099,
+          "brier": 0.21179078911331078
+        },
+        "latent_8": {
+          "auroc": 0.6676548089591567,
+          "average_precision": 0.9125906025775425,
+          "brier": 0.11912857301818174
+        },
+        "latent_9": {
+          "auroc": 0.6047430830039525,
+          "average_precision": 0.9047068799509799,
+          "brier": 0.17427276513205464
+        },
+        "latent_10": {
+          "auroc": 0.594532279314888,
+          "average_precision": 0.9049726617517608,
+          "brier": 0.3809548972164668
+        },
+        "latent_11": {
+          "auroc": 0.5293148880105402,
+          "average_precision": 0.8887794164172067,
+          "brier": 0.44054858170694605
+        },
+        "latent_12": {
+          "auroc": 0.5658761528326746,
+          "average_precision": 0.8988811413740788,
+          "brier": 0.26290468474220974
+        },
+        "latent_13": {
+          "auroc": 0.5599472990777339,
+          "average_precision": 0.8953816478178009,
+          "brier": 0.36797265819666336
+        },
+        "latent_14": {
+          "auroc": 0.5820158102766798,
+          "average_precision": 0.9040805716250853,
+          "brier": 0.18678020462466907
+        },
+        "latent_15": {
+          "auroc": 0.6366930171277998,
+          "average_precision": 0.9183500578348129,
+          "brier": 0.12990486702244172
+        },
+        "latent_16": {
+          "auroc": 0.5816864295125165,
+          "average_precision": 0.8797690831157654,
+          "brier": 0.2468764053855585
+        },
+        "latent_17": {
+          "auroc": 0.5734519104084322,
+          "average_precision": 0.892845669905254,
+          "brier": 0.37864993539295083
+        },
+        "latent_18": {
+          "auroc": 0.5655467720685112,
+          "average_precision": 0.8875578790616518,
+          "brier": 0.2666922303345813
+        },
+        "latent_19": {
+          "auroc": 0.5968379446640315,
+          "average_precision": 0.8970181962940188,
+          "brier": 0.4053155517634067
+        },
+        "latent_20": {
+          "auroc": 0.6034255599472991,
+          "average_precision": 0.8973701211168409,
+          "brier": 0.4638246987207764
+        },
+        "latent_21": {
+          "auroc": 0.591897233201581,
+          "average_precision": 0.8983205688456323,
+          "brier": 0.4316907047003536
+        },
+        "latent_22": {
+          "auroc": 0.5675230566534913,
+          "average_precision": 0.8944453886210832,
+          "brier": 0.37721357024693425
+        },
+        "latent_23": {
+          "auroc": 0.5859683794466404,
+          "average_precision": 0.9036086714149982,
+          "brier": 0.41751029017934727
+        }
+      },
+      "shift_rejection": 0.975
+    }
+  }
+}

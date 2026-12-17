@@ -1,4 +1,4 @@
-# LatentGuard v0.2
+# LatentGuard v0.3
 
 Research toolkit for activation-based failure prediction and selective intervention in transformers. A research prototype, not a production safety system or general hallucination detector.
 
@@ -32,3 +32,7 @@ Only decoder-only models and ten distinct single-token digit continuations are s
 ## Limitations
 
 Undertrained toy models and repeated synthetic task families are not independent, real-world LLM evaluation. Steering is not mechanistic proof, and the gate is not a validated OOD detector. Retry benefit and generalizable steering improvement are not established. Fresh task families, pretrained models, stronger controls, independent replication and a comprehensive literature review are required before claiming a novel scientific result.
+
+## Pretrained model validation (v0.3)
+
+Two real pretrained decoder-only models completed CPU experiments in [GitHub Actions](https://github.com/punith2625158-afk/latentguard/actions/runs/50093401178). See [PRETRAINED_RESULTS.md](PRETRAINED_RESULTS.md) for results and limitations and `results/pretrained-*-metrics.json` for the complete logged layer metrics. The earlier claim of untested pretrained weights applies to the original single-prompt adapter, not the validated batched evaluation backend. The [transfer protocol](TRANSFER_PROTOCOL.md) defines a separate source-only cross-model experiment with full-vocabulary controls; results require successful execution of that workflow.
