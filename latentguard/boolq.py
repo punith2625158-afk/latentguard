@@ -31,7 +31,8 @@ def select_rows(train,validation,n=80,seed=20261219):
             if not isinstance(a,bool) or not passage or not q or len(passage)>1000 or len(q)>200: continue
             group=sha(normalize(passage))
             if group in excluded: continue
-            key=sha(normalize(q))
+            # Break normalized-question ties deterministically.
+            key=(sha(normalize(q)),sha(json.dumps([passage,q,a],ensure_ascii=False)))
             item=dict(passage=passage,question=q,answer=a,group=group)
             if group not in candidates or key<candidates[group][0]:
                 candidates[group]=(key,item)
@@ -72,7 +73,10 @@ def collect(model,tok,rows,device="cpu",batch=4):
     if tok.pad_token_id is None:
         if tok.eos_token_id is None: raise ValueError("no padding or EOS token")
         tok.pad_token=tok.eos_token
-    model.eval(); f,h,strict,prefix,invalid=[],[],[],[],[]
+    model.eval(); f,h,strict,prefix,invalid,prefix_invalid=[],[],[],[],[],[]
+    from copy import deepcopy
+    config=deepcopy(model.generation_config)
+    config.do_sample=False; config.temperature=None; config.top_p=None; config.top_k=None; config.num_beams=1
     for start in range(0,len(rows),batch):
         items=rows[start:start+batch]
         prompts=[format_prompt(tok,r) for r in items]
@@ -87,15 +91,16 @@ def collect(model,tok,rows,device="cpu",batch=4):
         states=torch.stack([z[:,-1].float() for z in out.hidden_states[1:]],dim=1)
         h.append(latent_summary(states.cpu().numpy()))
         del out,states
-        generated=model.generate(**inputs,do_sample=False,max_new_tokens=6,pad_token_id=tok.pad_token_id)
+        generated=model.generate(**inputs,generation_config=config,max_new_tokens=6,pad_token_id=tok.pad_token_id)
         decoded=tok.batch_decode(generated[:,inputs.input_ids.shape[1]:],skip_special_tokens=True)
         for row,t in zip(items,decoded):
             a,b=strict_answer(t),prefix_answer(t)
             strict.append(a is not None and a==row["answer"])
             prefix.append(b is not None and b==row["answer"])
             invalid.append(a is None)
+            prefix_invalid.append(b is None)
     return dict(output=np.concatenate(f),latent=np.concatenate(h),failure=1-np.asarray(strict,dtype=int),
-                prefix_correct=np.asarray(prefix,dtype=int),invalid=np.asarray(invalid,dtype=int))
+                prefix_correct=np.asarray(prefix,dtype=int),invalid=np.asarray(invalid,dtype=int),prefix_invalid=np.asarray(prefix_invalid,dtype=int))
 
 def rank_transform(x,ref):
     """Empirical marginal CDF from reference only, with ties and clipping."""
@@ -128,11 +133,15 @@ def evaluate(source,target,rows,adapt=False):
     result["test_n"]=int(test.sum())
     return result
 
+def endpoint_views(v):
+    return {"strict_format_and_answer":v, "initial_yes_no_answer":{**v,"failure":1-v["prefix_correct"]}, "initial_answer_parse_failure":{**v,"failure":v["prefix_invalid"]}}
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--models",nargs=2,required=True)
     p.add_argument("--revisions",nargs=2,default=["12fd25f77366fa6b3b4b768ec3050bf629380bac","7ae557604adf67be50417f59c2c2f167def9a775"])
-    p.add_argument("--dataset-revision",default="main")
+    p.add_argument("--dataset-revision",default="35b264d03638db9f4ce671b711558bf7ff0f80d5")
     p.add_argument("--n",type=int,default=80); p.add_argument("--batch",type=int,default=4)
     p.add_argument("--device",default="cpu"); p.add_argument("--output",required=True)
     a=p.parse_args()
@@ -151,7 +160,7 @@ def main():
         if not rev: raise RuntimeError("unresolved model revision")
         revisions[name]=rev
         tok=AutoTokenizer.from_pretrained(name,revision=rev,trust_remote_code=False)
-        model=AutoModelForCausalLM.from_pretrained(name,revision=rev,trust_remote_code=False,use_safetensors=True).to(a.device)
+        model=AutoModelForCausalLM.from_pretrained(name,revision=rev,trust_remote_code=False,use_safetensors=True,attn_implementation='eager').to(a.device)
         features.append(collect(model,tok,rows,a.device,a.batch))
         del model,tok; gc.collect()
         if a.device.startswith("cuda"): torch.cuda.empty_cache()
@@ -159,11 +168,14 @@ def main():
     r=dict(dataset="google/boolq",dataset_revision=dsha,revisions=revisions,config=vars(a),
            task_sha256=sha(json.dumps(rows,sort_keys=True)),versions=dict(python=platform.python_version(),torch=torch.__version__,numpy=np.__version__,sklearn=sklearn.__version__,transformers=transformers.__version__,datasets=datasets.__version__),
            scope="Generated, unforced yes/no answers. Strict exact-format accuracy is primary. Passage-disjoint sampled subsets; no generalization to arbitrary free-form generation claimed.",
-           model_results={},transfer={})
+           model_results={},transfer={},endpoint_transfer={})
     for name,v in zip(a.models,features):
-        r["model_results"][name]=dict(strict_accuracy=float(1-v["failure"][test].mean()),prefix_accuracy=float(v["prefix_correct"][test].mean()),format_invalid=float(v["invalid"][test].mean()),probe=evaluate(v,v,rows))
+        r["model_results"][name]=dict(strict_accuracy=float(1-v["failure"][test].mean()),prefix_accuracy=float(v["prefix_correct"][test].mean()),format_invalid=float(v["invalid"][test].mean()),initial_answer_invalid=float(v["prefix_invalid"][test].mean()),probe=evaluate(v,v,rows),endpoints={k:evaluate(view,view,rows) for k,view in endpoint_views(v).items()})
     for i,j in ((0,1),(1,0)):
-        r["transfer"][f"{a.models[i]} -> {a.models[j]}"]=dict(source_only=evaluate(features[i],features[j],rows),unlabeled_harmonization=evaluate(features[i],features[j],rows,adapt=True))
+        key=f"{a.models[i]} -> {a.models[j]}"
+        r["transfer"][key]=dict(source_only=evaluate(features[i],features[j],rows),unlabeled_harmonization=evaluate(features[i],features[j],rows,adapt=True))
+        src,tgt=endpoint_views(features[i]),endpoint_views(features[j])
+        r["endpoint_transfer"][key]={k:dict(source_only=evaluate(src[k],tgt[k],rows),unlabeled_harmonization=evaluate(src[k],tgt[k],rows,adapt=True)) for k in src}
     r["elapsed_seconds"]=time.monotonic()-start
     path=Path(a.output); path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(".tmp"); tmp.write_text(json.dumps(r,indent=2,allow_nan=False)+"\n"); tmp.replace(path)

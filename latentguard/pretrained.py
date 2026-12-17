@@ -81,7 +81,7 @@ def main():
     revision=HfApi().model_info(args.model,revision=args.revision).sha
     if not revision: raise RuntimeError("unresolved revision")
     tokenizer=AutoTokenizer.from_pretrained(args.model,revision=revision,trust_remote_code=False)
-    model=AutoModelForCausalLM.from_pretrained(args.model,revision=revision,trust_remote_code=False,use_safetensors=True).to(args.device)
+    model=AutoModelForCausalLM.from_pretrained(args.model,revision=revision,trust_remote_code=False,use_safetensors=True,attn_implementation='eager').to(args.device)
     if model.config.is_encoder_decoder: raise ValueError("decoder-only model required")
     data=tasks(groups_per_split=args.groups)
     r=run_advanced(BatchedBackend(model,tokenizer,args.device,args.batch_size),data,seed=20261217)

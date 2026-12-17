@@ -1,4 +1,4 @@
-# LatentGuard v0.3
+# LatentGuard v0.4
 
 Research toolkit for activation-based failure prediction and selective intervention in transformers. A research prototype, not a production safety system or general hallucination detector.
 
@@ -40,3 +40,7 @@ Two real pretrained decoder-only models completed CPU experiments in [GitHub Act
 ## Cross-model and natural-language experiments
 
 [Transfer results](TRANSFER_RESULTS.md) document mixed transfer and serious calibration failure. [Natural-language protocol](BOOLQ_PROTOCOL.md) adds actual generated answers on BoolQ and a separate unlabeled harmonization hypothesis; the latter is not source-only transfer. Workflows and raw results, when completed, are the verification source.
+
+## v0.4 audit
+
+See [AUDIT.md](AUDIT.md) for findings, [BOOLQ_RESULTS_V03.md](BOOLQ_RESULTS_V03.md) for the historical benchmark, and [results/boolq-v03.json](results/boolq-v03.json) for its logged report. The revised evaluator separately models exact-format correctness, initial yes/no correctness and initial-answer parse failure. Earlier results remain historical; the eager-attention benchmark is not equivalent to the previous SDPA run. No calibrated safety or robust transfer claim is made.

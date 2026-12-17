@@ -67,7 +67,7 @@ class HFBackend:
     def __init__(self, model_id, revision, device='cpu'):
         from transformers import AutoTokenizer, AutoModelForCausalLM
         self.tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision, trust_remote_code=False)
-        self.model = AutoModelForCausalLM.from_pretrained(model_id, revision=revision, trust_remote_code=False).to(device).eval()
+        self.model = AutoModelForCausalLM.from_pretrained(model_id, revision=revision, trust_remote_code=False, use_safetensors=True, attn_implementation='eager').to(device).eval()
         if self.model.config.is_encoder_decoder: raise ValueError('decoder-only model required')
         self.device = device
 

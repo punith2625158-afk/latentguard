@@ -1,0 +1,213 @@
+{
+  "dataset": "google/boolq",
+  "dataset_revision": "35b264d03638db9f4ce671b711558bf7ff0f80d5",
+  "revisions": {
+    "HuggingFaceTB/SmolLM2-135M-Instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "Qwen/Qwen2.5-0.5B-Instruct": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "config": {
+    "models": [
+      "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "Qwen/Qwen2.5-0.5B-Instruct"
+    ],
+    "revisions": [
+      "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "7ae557604adf67be50417f59c2c2f167def9a775"
+    ],
+    "dataset_revision": "main",
+    "n": 80,
+    "batch": 4,
+    "device": "cpu",
+    "output": "results/boolq.json"
+  },
+  "task_sha256": "6806c8109b91f6e5ed593269a2dcc9cb131b98b58fce57957b90df6f2cd2164d",
+  "versions": {
+    "python": "3.11.18",
+    "torch": "2.16.0+cpu",
+    "numpy": "2.4.6",
+    "sklearn": "1.9.1",
+    "transformers": "4.51.3",
+    "datasets": "3.6.0"
+  },
+  "scope": "Generated, unforced yes/no answers. Strict exact-format accuracy is primary. Passage-disjoint sampled subsets; no generalization to arbitrary free-form generation claimed.",
+  "model_results": {
+    "HuggingFaceTB/SmolLM2-135M-Instruct": {
+      "strict_accuracy": 0,
+      "prefix_accuracy": 0.5625,
+      "format_invalid": 1,
+      "probe": {
+        "status": "ok",
+        "probes": {
+          "output": {
+            "auroc": null,
+            "average_precision": null,
+            "brier": 0.0006614928133785725,
+            "coverage": 0.8,
+            "risk": 1,
+            "threshold": 0.9792529344558716
+          },
+          "latent": {
+            "auroc": null,
+            "average_precision": null,
+            "brier": 0.0008173072521639645,
+            "coverage": 0.8125,
+            "risk": 1,
+            "threshold": 0.9909393261660419
+          }
+        },
+        "paired_auc_delta": null,
+        "test_n": 80
+      }
+    },
+    "Qwen/Qwen2.5-0.5B-Instruct": {
+      "strict_accuracy": 0.625,
+      "prefix_accuracy": 0.6375,
+      "format_invalid": 0.0375,
+      "probe": {
+        "status": "ok",
+        "probes": {
+          "output": {
+            "auroc": 0.6193333333333333,
+            "average_precision": 0.5439942035195271,
+            "brier": 0.22094960510730743,
+            "coverage": 0.775,
+            "risk": 0.3225806451612903,
+            "threshold": 0.4636099934577942
+          },
+          "latent": {
+            "auroc": 0.6326666666666667,
+            "average_precision": 0.530279092042238,
+            "brier": 0.22434566506663267,
+            "coverage": 0.8125,
+            "risk": 0.3230769230769231,
+            "threshold": 0.5604144700526833
+          }
+        },
+        "paired_auc_delta": {
+          "delta": 0.01333333333333342,
+          "ci95": [
+            -0.09902111235119045,
+            0.1372919684002632
+          ],
+          "valid_resamples": 300
+        },
+        "test_n": 80
+      }
+    }
+  },
+  "transfer": {
+    "HuggingFaceTB/SmolLM2-135M-Instruct -> Qwen/Qwen2.5-0.5B-Instruct": {
+      "source_only": {
+        "status": "ok",
+        "probes": {
+          "output": {
+            "auroc": 0.4699999999999999,
+            "average_precision": 0.37356772341840133,
+            "brier": 0.5685542821884155,
+            "coverage": 1,
+            "risk": 0.375,
+            "threshold": 0.9792529344558716
+          },
+          "latent": {
+            "auroc": 0.4793333333333334,
+            "average_precision": 0.4394401445083397,
+            "brier": 0.6243487709976361,
+            "coverage": 0,
+            "risk": null,
+            "threshold": 0.9909393261660419
+          }
+        },
+        "paired_auc_delta": {
+          "delta": 0.009333333333333471,
+          "ci95": [
+            -0.21804150529736466,
+            0.2262773042929292
+          ],
+          "valid_resamples": 300
+        },
+        "test_n": 80
+      },
+      "unlabeled_harmonization": {
+        "status": "ok",
+        "probes": {
+          "output": {
+            "auroc": 0.6386666666666666,
+            "average_precision": 0.49819531737592293,
+            "brier": 0.5925775544910306,
+            "coverage": 0.8,
+            "risk": 0.359375,
+            "threshold": 0.9802337227565932
+          },
+          "latent": {
+            "auroc": 0.5246666666666666,
+            "average_precision": 0.4425307690568823,
+            "brier": 0.5959203092309219,
+            "coverage": 0.8,
+            "risk": 0.34375,
+            "threshold": 0.9899669306515407
+          }
+        },
+        "paired_auc_delta": {
+          "delta": -0.11399999999999999,
+          "ci95": [
+            -0.34119413468136256,
+            0.11987362991618293
+          ],
+          "valid_resamples": 300
+        },
+        "test_n": 80
+      }
+    },
+    "Qwen/Qwen2.5-0.5B-Instruct -> HuggingFaceTB/SmolLM2-135M-Instruct": {
+      "source_only": {
+        "status": "ok",
+        "probes": {
+          "output": {
+            "auroc": null,
+            "average_precision": null,
+            "brier": 0.20951417088508606,
+            "coverage": 0.225,
+            "risk": 1,
+            "threshold": 0.4636099934577942
+          },
+          "latent": {
+            "auroc": null,
+            "average_precision": null,
+            "brier": 0.24894342151783425,
+            "coverage": 0.2625,
+            "risk": 1,
+            "threshold": 0.5604144700526833
+          }
+        },
+        "paired_auc_delta": null,
+        "test_n": 80
+      },
+      "unlabeled_harmonization": {
+        "status": "ok",
+        "probes": {
+          "output": {
+            "auroc": null,
+            "average_precision": null,
+            "brier": 0.3707518416044554,
+            "coverage": 0.7375,
+            "risk": 1,
+            "threshold": 0.45768280127991867
+          },
+          "latent": {
+            "auroc": null,
+            "average_precision": null,
+            "brier": 0.4243854059668274,
+            "coverage": 0.8625,
+            "risk": 1,
+            "threshold": 0.5864189221416981
+          }
+        },
+        "paired_auc_delta": null,
+        "test_n": 80
+      }
+    }
+  },
+  "elapsed_seconds": 796.758851813,
+  "github_run_id": 50094971765,
+  "github_job_id": 154450979067
+}

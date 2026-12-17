@@ -130,7 +130,7 @@ def main():
         if not sha: raise RuntimeError("unresolved revision")
         revisions[name]=sha
         tok=AutoTokenizer.from_pretrained(name,revision=sha,trust_remote_code=False)
-        model=AutoModelForCausalLM.from_pretrained(name,revision=sha,trust_remote_code=False,use_safetensors=True).to(a.device)
+        model=AutoModelForCausalLM.from_pretrained(name,revision=sha,trust_remote_code=False,use_safetensors=True,attn_implementation='eager').to(a.device)
         if model.config.is_encoder_decoder: raise ValueError("decoder-only required")
         collected.append(collect(model,tok,data,a.device,a.batch_size))
         del model,tok; gc.collect()
